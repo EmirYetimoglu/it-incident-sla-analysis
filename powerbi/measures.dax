@@ -1,0 +1,54 @@
+// Measures for the IT Incident SLA dashboard.
+// Create each one in Power BI Desktop: Modeling > New measure, then paste one block.
+// Expected values on the full data are in the comments, so you can check the model.
+
+Incidents =
+COUNTROWS ( fact_incidents )                                   // 24,918
+
+Missed SLA =
+[Incidents] - SUM ( fact_incidents[made_sla] )                 // 9,115
+
+SLA Met % =
+DIVIDE ( SUM ( fact_incidents[made_sla] ), [Incidents] )       // 63.4%
+
+Reassigned % =
+DIVIDE ( SUM ( fact_incidents[reassigned] ), [Incidents] )     // 45.6%
+
+First-Time-Right % =
+AVERAGE ( fact_incidents[first_time_right] )                   // 64.8% (blanks = group unknown, ignored)
+
+Long Bounce % =
+DIVIDE (
+    CALCULATE ( [Incidents], fact_incidents[reassignment_count] >= 3 ),
+    [Incidents]
+)                                                              // 11.4%
+
+Reopen % =
+DIVIDE (
+    CALCULATE ( [Incidents], fact_incidents[reopen_count] > 0 ),
+    [Incidents]
+)                                                              // 1.1%
+
+Priority Confirmed % =
+DIVIDE ( SUM ( fact_incidents[priority_confirmed] ), [Incidents] )   // 76.8%
+
+Critical + High SLA Met % =
+CALCULATE (
+    [SLA Met %],
+    fact_incidents[priority] IN { "1 - Critical", "2 - High" }
+)                                                              // 1.0%
+
+Median Resolution (h) =
+MEDIAN ( fact_incidents[resolution_hours] )                    // Critical 80.2, High 38.2, Moderate 21.55, Low 5.0
+
+Handoffs =
+COUNTROWS ( handoffs )                                         // 19,088
+
+// Calculated table for dates: Modeling > New table
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2016, 1, 1 ), DATE ( 2017, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month", FORMAT ( [Date], "yyyy-MM" ),
+    "Week start", [Date] - WEEKDAY ( [Date], 2 ) + 1
+)

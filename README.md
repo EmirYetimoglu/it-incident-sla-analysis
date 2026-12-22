@@ -61,6 +61,11 @@ Only 275 incidents were reopened, but just **24.4%** of them met SLA (vs. 63.9% 
 
 ---
 
+## Power BI dashboard
+
+[`powerbi/`](powerbi/) has the data as two Power BI-ready CSV files, the DAX measures and a step-by-step guide
+for a one-page dashboard (SLA, reassignment, first-time-right, top hand-off paths).
+
 ## Data notes
 
 - **made_sla:** each incident starts at 1 and flips to 0 once its deadline is missed. I checked this: 9,114 incidents flip 1 → 0 and none flip back. The final value therefore says whether the incident met SLA.
